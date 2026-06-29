@@ -10,18 +10,72 @@
 # ----------------------------------------------------------------------------
 mode: paper
 
+# ----------------------------------------------------------------------------
+# Compliance mandate - THE TOP RULES, above all else (docs/07).
+# Enforced as a universe pre-filter AND a hard pre-trade gate. A qualified
+# Shariah board should review and approve these values; this is not a fatwa.
+# ----------------------------------------------------------------------------
+compliance:
+  enabled: true
+  standard: shariah
+  screening_standard: msci          # aaoifi | djim | ftse | msci | sp | custom
+  # Instrument / transaction rules (absolutes - apply to all assets)
+  instrument_rules:
+    allow_options: false
+    allow_shorts: false             # long or flat only
+    allow_margin: false             # cash account only
+    spot_only: true                 # no perps/futures/leveraged tokens
+    earn_interest: false            # no interest-bearing positions
+  # Financial-ratio screen for equities (your rule: debt <= 33% of tangible assets)
+  financials:
+    denominator: total_tangible_assets   # total_tangible_assets | total_assets | market_cap
+    debt_ratio_max: 0.33
+    cash_and_interest_max: 0.33
+    receivables_max: 0.33           # MSCI-symmetric; FTSE/S&P allow 0.49-0.50
+    impure_income_max: 0.05         # non-permissible income / revenue
+  dividend_purification: true
+  # Business-activity exclusions (configurable; default = your list + standard set)
+  prohibited_sectors:
+    - finance_banking
+    - lending_loans
+    - conventional_insurance
+    - leasing
+    - gambling
+    - defense_weapons
+    - alcohol
+    - tobacco
+    - pork_nonhalal_food
+    - adult_entertainment
+    - conventional_bonds_reits
+    # debatable - set per your board's view:
+    # - cinema_music_entertainment
+    # - hotels
+  crypto:
+    spot_only: true
+    screen_token_business: true     # exclude gambling/DeFi-lending tokens, etc.
+    allow_staking: false            # PoS staking debated - off by default, flag for review
+    allow_defi_yield: false         # lending-for-yield is riba-like
+  review:
+    rescreen_cadence: quarterly     # plus on each new fundamental filing
+    cure_period_days: 30            # grace window if a held name turns non-compliant
+    flag_for_scholar: true
+
 execution:
   read_only: true          # blocks ALL order mutations until deliberately disabled
+  long_only: true          # mandate: no shorting (docs/07)
+  allow_margin: false      # mandate: cash account only
+  allow_derivatives: false # mandate: no options/futures
   venues:
     crypto:
       exchange: binance     # any CCXT-supported venue
       use_testnet: true     # start on the exchange testnet
-      market_type: spot     # spot | future
+      market_type: spot     # spot ONLY (mandate: no derivatives)
     equities:
       broker: ibkr
       ib_host: 127.0.0.1
       ib_port: 7497         # 7497 = TWS paper, 4002 = Gateway paper (live ports differ)
       account_mode: paper   # paper | live
+      account_type: cash    # cash ONLY (mandate: no margin)
 
 # ----------------------------------------------------------------------------
 # Risk gate - the hard limits (docs/04). All are config, not code.
@@ -29,8 +83,8 @@ execution:
 # ----------------------------------------------------------------------------
 risk:
   max_position_pct_equity: 0.05     # <= 5% of equity per instrument
-  max_gross_exposure: 1.5           # 150% gross
-  max_net_exposure: 1.0             # +/-100% net
+  max_gross_exposure: 1.0           # 100% - cash only, NO leverage (mandate)
+  max_net_exposure: 1.0             # long-only: net = gross
   max_order_notional_usd: 1000      # per-order cap
   daily_loss_limit_pct: 0.02        # halt trading at -2% day P&L
   max_drawdown_halt_pct: 0.10       # halt system at -10% peak-to-trough
@@ -86,3 +140,16 @@ failsafes:
   heartbeat_timeout_seconds: 30
   cancel_on_disconnect: true
   reconcile_each_cycle: true
+
+# ----------------------------------------------------------------------------
+# Dashboard / UI - Plotly Dash (docs/08). Read-mostly; control actions still
+# pass through the risk + compliance gates. Bind to localhost until secured.
+# ----------------------------------------------------------------------------
+dashboard:
+  enabled: true
+  host: 127.0.0.1
+  port: 8050
+  refresh_seconds: 5                # dcc.Interval poll cadence
+  auth_required: true               # require before any non-local exposure
+  controls_enabled: false           # kill switch / limit edits - enable deliberately
+  pages: [overview, positions, agents, compliance, risk, orders, research, audit, controls]

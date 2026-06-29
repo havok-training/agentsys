@@ -17,11 +17,35 @@ git repository at any time (see `docs/06-implementation-plan.md`).
 
 A plan for a system where LLM-powered agents (analysts, researchers, a trader,
 and a risk manager) collaborate to make trading decisions, with those decisions
-passing through a hard quantitative risk gate before any order is ever placed.
-It targets two asset classes:
+passing through a hard **compliance gate** and a hard **risk gate** before any
+order is ever placed, and a comprehensive **dashboard** (Plotly Dash) for
+monitoring and control. It targets two asset classes:
 
-- **Crypto** - via unified exchange APIs (spot and perpetual futures).
-- **Stocks / ETFs / options** - via Interactive Brokers (IBKR).
+- **Crypto** - spot only, via unified exchange APIs.
+- **Stocks / ETFs** - long only, cash account, via Interactive Brokers (IBKR).
+
+(No options, no shorting, no margin - see the mandate below.)
+
+## Investment mandate (top rules, above all)
+
+The system is built to a **Shariah / halal compliance mandate**. These rules
+override everything - strategy, agent opinion, profit. They are enforced by a
+deterministic compliance gate that pre-filters the universe so a prohibited
+instrument can never even be proposed. Full detail and the exact thresholds are
+in [`docs/07-compliance-mandate.md`](docs/07-compliance-mandate.md).
+
+- **No options / derivatives** (gharar).
+- **No short selling** - long or flat only.
+- **No margin / leverage** - cash account only (riba).
+- **Company debt cap** - interest-bearing debt <= 33% of total tangible assets.
+- **Prohibited industries** - finance, lending/loans, conventional insurance,
+  leasing, gambling, defense/weapons, alcohol, tobacco, pork, adult, and the
+  rest of the standard halal exclusions.
+- **Impure income < 5%** of revenue, with **dividend purification** tracked.
+
+Designed to a recognized standard (AAOIFI / Dow Jones Islamic / FTSE / MSCI
+Shariah). This is a configurable software screen, **not a fatwa** - a qualified
+Shariah board should approve the mandate.
 
 ## Read in this order
 
@@ -33,7 +57,9 @@ It targets two asset classes:
 | [`docs/04-risk-and-safety.md`](docs/04-risk-and-safety.md) | Risk controls, position sizing, kill switches, and the realities of real money |
 | [`docs/05-data-providers.md`](docs/05-data-providers.md) | Market data sources for crypto and stocks |
 | [`docs/06-implementation-plan.md`](docs/06-implementation-plan.md) | Phased roadmap from backtest to paper to (guarded) live |
-| [`docs/07-references.md`](docs/07-references.md) | Sources behind every recommendation (researched June 2026) |
+| [`docs/07-compliance-mandate.md`](docs/07-compliance-mandate.md) | **The investment mandate: Shariah / halal compliance gate (top rules)** |
+| [`docs/08-dashboard-ui.md`](docs/08-dashboard-ui.md) | Comprehensive dashboard / UI design (Plotly Dash) |
+| [`docs/09-references.md`](docs/09-references.md) | Sources behind every recommendation (researched June 2026) |
 
 Proposed concrete artifacts:
 - [`pyproject.toml`](pyproject.toml) - the recommended Python dependency stack (declared, not installed).
@@ -41,14 +67,17 @@ Proposed concrete artifacts:
 
 ## The non-negotiables (summary)
 
-1. **Paper and backtest first.** Live execution is the last phase, gated behind
+1. **The compliance mandate overrides everything.** The Shariah/halal screen is
+   a hard gate that pre-filters the universe; no strategy or agent can trade a
+   prohibited instrument, short, use margin, or touch options. See `docs/07`.
+2. **Paper and backtest first.** Live execution is the last phase, gated behind
    an explicit flag, and starts at trivial size. See `docs/06`.
-2. **The risk layer is a hard gate, not a suggestion.** No agent or model gets
+3. **The risk layer is a hard gate, not a suggestion.** No agent or model gets
    unguarded market access. Every order passes pre-trade checks (max notional,
    exposure caps, daily-loss circuit breaker) before routing. See `docs/04`.
-3. **API keys are least-privilege.** Trading permission only - never withdrawal.
+4. **API keys are least-privilege.** Trading permission only - never withdrawal.
    Secrets live in environment / a secret manager, never in the repo.
-4. **LLM output is treated as a fallible signal,** not ground truth. Models
+5. **LLM output is treated as a fallible signal,** not ground truth. Models
    hallucinate; the quantitative guards exist precisely for that reason.
 
 ## Important disclaimer

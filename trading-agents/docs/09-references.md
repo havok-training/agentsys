@@ -45,6 +45,33 @@ before you commit money or a dependency.
 - Build an MCP server for trading with Python (QuantInsti): https://www.quantinsti.com/articles/mcp-server-trading-python-ai
 - IBKR + Model Context Protocol (IBKR Campus): https://www.interactivebrokers.com/campus/tag/model-context-protocol-mcp
 
+## Shariah / halal compliance screening (docs/07)
+- AAOIFI vs DJIM vs MSCI vs FTSE vs S&P - standards compared (HalalTerminal): https://www.halalterminal.com/blog/posts/shariah-screening-standards-compared
+- Beyond Binary Screens - continuous Shariah compliance index, summarizes all standards (arXiv 2512.22858): https://arxiv.org/html/2512.22858v1
+- Developing Shari'ah-Compliant Stock Index - DJIM/AAOIFI/SC methodologies (OIC Exchanges): https://www.oicexchanges.org/files/2---developing-shariah-compliant-stock-index---fatih-kazan.pdf
+- Shari'ah-Compliant Stock Screening - a Financial Perspective (MPRA 101845): https://mpra.ub.uni-muenchen.de/101845/1/MPRA_paper_101845.pdf
+- Understanding the Screening Criteria for Shariah-Compliant Stocks (DergiPark): https://dergipark.org.tr/tr/download/article-file/3643772
+- Reference standards to consult directly: AAOIFI Shariah Standard No. 21 and No. 59; Dow Jones Islamic Market, FTSE Shariah, MSCI Islamic, and S&P Shariah index methodologies.
+
+## Crypto under Shariah
+- Crypto trading in Islam - halal or haram 2026 (Margex): https://margex.com/en/blog/crypto-trading-in-islam-halal-or-haram
+- Is it halal? quick finance guide 2026 (HalalWallet): https://www.halalwallet.us/is-it-halal
+- Crypto staking, nodes, rewards and Sharia compliance (Shariyah Review Bureau): https://shariyah.net/wp-content/uploads/2022/10/Crypto-Staking-Nodes-Rewards-and-Sharia-compliance.pdf
+- Is Bitcoin halal (Changelly): https://changelly.com/blog/is-bitcoin-halal
+
+## Dashboard / UI (docs/08)
+- Plotly Dash documentation: https://dash.plotly.com
+- Dash background callbacks (long-running work / Celery): https://dash.plotly.com/background-callbacks
+- dash-ag-grid: https://dash.plotly.com/dash-ag-grid
+- dash-bootstrap-components: https://dash-bootstrap-components.opensource.faculty.ai
+
+## Note on Shariah sources
+Financial-ratio thresholds and prohibited-activity lists are drawn from the
+published index methodologies above. The standards genuinely disagree
+(denominator, 30% vs 33%, receivables caps), so the system treats them as
+configurable. None of this is a religious ruling - a qualified Shariah board must
+approve any real mandate.
+
 ## Note on source quality
 Several of the above are vendor blogs or SEO-oriented comparison sites; they were
 used for current pricing/feature signals and cross-checked against each other and

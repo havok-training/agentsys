@@ -5,6 +5,13 @@ layer** for context-rich, discretionary-style decisions, and **systematic quant
 strategies** as baselines and guardrails. They can run independently, but the
 intended design uses the quant layer to constrain and sanity-check the agents.
 
+> **Mandate constraint (overrides all of this):** every strategy here is
+> **long-only, cash-funded, and spot-only** - no shorting, no margin/leverage,
+> no options or other derivatives, and the universe is pre-filtered by the
+> Shariah/halal compliance screen (`docs/07`). Strategies that structurally
+> require shorting or leverage are excluded, not adapted. The tables below are
+> already written to their long-only forms.
+
 ## Part A - the multi-agent "firm"
 
 Modeled on the TradingAgents framework (see `docs/02`). Each agent has a defined
@@ -63,13 +70,13 @@ These are well-understood baselines. They serve three purposes: a benchmark to
 beat, an ensemble partner for the agents, and a guardrail (an agent proposal
 that wildly contradicts every systematic signal is a flag, not a green light).
 
-| Strategy | Idea | Typical signal | Notes |
-|----------|------|----------------|-------|
-| Trend following | Ride persistent moves | MA crossover, Donchian breakout | Works across crypto + equities; whipsaws in chop |
-| Cross-sectional momentum | Buy recent winners, short losers | Rank universe by N-period return | Needs a universe; classic equity factor |
-| Mean reversion | Fade short-term extremes | Bollinger / z-score, RSI | Regime-dependent; dangerous in trends |
+| Strategy | Idea (long-only form) | Typical signal | Notes |
+|----------|-----------------------|----------------|-------|
+| Trend following | Go long persistent uptrends, else flat | MA crossover, Donchian breakout | Works across crypto + equities; whipsaws in chop |
+| Cross-sectional momentum | Buy recent winners; **flat** (not short) the losers | Rank universe by N-period return, hold top decile | Needs a universe; classic long-only equity factor |
+| Mean reversion | Buy short-term oversold, sell back to flat | Bollinger / z-score, RSI | Long-only variant; regime-dependent |
 | Volatility targeting | Size by risk, not conviction alone | Scale position to a target vol | A sizing overlay more than a standalone alpha |
-| Carry (crypto) | Harvest funding | Perp funding rate vs spot | Crypto-specific; watch tail risk |
+| ~~Carry (crypto funding)~~ | **Excluded** - requires perps/leverage | - | Violates no-margin/spot-only mandate (`docs/07`) |
 
 The agent overlay and the quant signals combine in the strategy layer
 (`docs/01`, layer 4): e.g. the quant signal sets a baseline target and the agent
@@ -84,16 +91,17 @@ plumbing for each.
 | Dimension | Crypto | Equities (IBKR) |
 |-----------|--------|------------------|
 | Hours | 24/7, no close | Exchange hours; pre/post limited |
-| Leverage / shorts | Perps, high leverage, funding | Margin rules, borrow availability, locate |
+| Leverage / shorts | Not used - spot only, no leverage (mandate) | Not used - cash account, long only (mandate) |
 | Settlement | Near-instant | T+1, corporate actions, dividends |
 | Min size / tick | Exchange-specific lot/precision | Share lots, tick sizes, odd lots |
 | Regulatory | Varies, lighter | PDT rule (<$25k), wash-sale, reg constraints |
 | Data | From exchange via CCXT | IBKR + vendors (see `docs/05`) |
 | Tail risk | Exchange insolvency, depegs, gaps | Halts, gaps over weekends/news |
 
-Implication: keep one strategy interface, but isolate calendar, sizing-precision,
-and shorting logic behind asset-class adapters. Do not let an equities assumption
-(market closes) leak into the crypto path, or vice versa.
+Implication: keep one strategy interface, but isolate calendar and
+sizing-precision behind asset-class adapters. Do not let an equities assumption
+(market closes) leak into the crypto path, or vice versa. (Shorting and leverage
+are not in scope at all - they are excluded by the mandate, `docs/07`.)
 
 ## Validation discipline (applies to both parts)
 - **Walk-forward** out-of-sample testing - never in-sample-only.

@@ -48,6 +48,27 @@ you need breadth or metadata:
 - **Crypto everywhere:** CCXT from your execution venue, plus CoinGecko/CMC for
   market-wide context.
 
+## Fundamentals data (for the compliance screen)
+
+The Shariah/halal screen (`docs/07`) needs **balance-sheet and revenue data**,
+which price feeds do not provide: interest-bearing debt, total tangible assets
+(total assets minus intangibles/goodwill), cash + interest-bearing securities,
+accounts receivable, total revenue, interest/impure income, sector/industry
+classification, and dividend history (for purification).
+
+| Provider | Fundamentals strength | Notes |
+|----------|----------------------|-------|
+| **Financial Modeling Prep (FMP)** | Broad fundamentals + ratios | Developer-friendly; good coverage for screening |
+| **EODHD** | Global fundamentals, long history | Budget-friendly; 70+ exchanges |
+| **Finnhub** | Fundamentals + sector + news | Generous free tier for prototyping |
+| **Tiingo** | Clean US fundamentals on paid tiers | Cost-effective |
+| **Alpha Vantage** | Company overview / fundamentals | Free but tight rate limits |
+| Certified Shariah ETF holdings | Cross-check, not primary | Use to validate your screen against an established index |
+
+Recommendation: pick one fundamentals provider (FMP or EODHD are strong starts),
+store snapshots point-in-time, and **cross-check** your computed compliance
+status against a certified Shariah index/ETF's holdings during validation.
+
 ## Practical guidance
 - **Match data to execution.** Backtesting on vendor A and trading on venue B
   introduces silent discrepancies (different timestamps, fills, halts). Where

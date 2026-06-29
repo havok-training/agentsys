@@ -9,12 +9,15 @@ orders. **No model is ever in this loop.**
 
 Every target order from the strategy layer must pass all of these before the
 execution layer ever sees it. A failure rejects or clamps the order and emits an
-alert.
+alert. This sits alongside a **co-equal compliance gate** (the Shariah/halal
+mandate, `docs/07`) - both are hard, deterministic, and override the strategy and
+agent layers.
 
 | Check | Purpose | Example default |
 |-------|---------|-----------------|
+| **Compliance mandate** | No options/shorts/margin; eligible-universe only | hard reject (see `docs/07`) |
 | Max position size | Cap exposure per instrument | <= 5% of equity per name |
-| Max gross / net exposure | Cap portfolio leverage and directional bias | gross <= 150%, net within +/-100% |
+| Max gross / net exposure | Cap deployment (no leverage by mandate) | gross <= 100% (cash, no leverage); net = gross (long-only) |
 | Per-order notional cap | Stop fat-finger / runaway orders | <= $X per order |
 | Daily loss circuit breaker | Halt trading after a bad day | stop at -2% day P&L |
 | Max drawdown halt | Stop the system in a sustained bleed | halt at -10% peak-to-trough |

@@ -5,31 +5,42 @@ next. The guiding principle: **decisions flow down, and every decision must
 survive the risk gate before it becomes an order.**
 
 ```
-                          +-------------------------------+
-                          |   8. Orchestration / Modes    |
-                          |  backtest | paper | live      |
-                          +---------------+---------------+
-                                          |
-  +------------------+   +----------------v----------------+   +-----------------+
-  | 7. Observability |<--|        the decision pipeline     |-->| cross-cutting:  |
-  |  logs, P&L,      |   |                                  |   | config, secrets,|
-  |  alerts, dashb.  |   |  1. Data  ->  2. Signals/Features|   | audit trail,    |
-  +------------------+   |        \           |             |   | mode switch     |
-                         |         v          v             |   +-----------------+
-                         |  3. Agent layer (LLM roles)      |
-                         |         |                        |
-                         |         v                        |
-                         |  4. Strategy / Portfolio         |
-                         |         |                        |
-                         |         v                        |
-                         |  5. RISK GATE (hard limits)  <===|=== kill switch
-                         |         |                        |
-                         |         v                        |
-                         |  6. Execution (broker/exchange)  |
-                         +----------------------------------+
+        +-----------------------------+        +-------------------------------+
+        | 0. COMPLIANCE SCREEN        |        |   8. Orchestration / Modes    |
+        |  Shariah/halal mandate ->   |        |  backtest | paper | live      |
+        |  ELIGIBLE UNIVERSE (docs/07)|        +---------------+---------------+
+        +--------------+--------------+                        |
+                       |  (only compliant instruments)         |
+  +------------------+ |  +----------------v----------------+   +-----------------+
+  | 7. Observability |<+--|        the decision pipeline     |-->| cross-cutting:  |
+  |  + Dashboard/UI  |    |                                  |   | config, secrets,|
+  |  (Plotly Dash,   |    |  1. Data  ->  2. Signals/Features|   | audit trail,    |
+  |   docs/08)       |    |        \           |             |   | mode switch     |
+  +------------------+    |         v          v             |   +-----------------+
+                          |  3. Agent layer (LLM roles)      |
+                          |         |                        |
+                          |         v                        |
+                          |  4. Strategy / Portfolio         |
+                          |         |                        |
+                          |         v                        |
+                          |  5. RISK + COMPLIANCE GATE   <===|=== kill switch
+                          |     (hard limits + mandate)      |
+                          |         |                        |
+                          |         v                        |
+                          |  6. Execution (long, cash, spot) |
+                          +----------------------------------+
 ```
 
 ## The layers
+
+### 0. Compliance / eligibility layer (the mandate)
+Runs **before** everything and gates the universe. The Shariah/halal screen
+(`docs/07`) - instrument rules (no options/shorts/margin, spot only), business
+-activity exclusions, and financial ratios (debt <= 33% of tangible assets, etc.)
+- filters all instruments down to an **eligible universe**. The data, signal,
+and agent layers only ever see compliant instruments, so a prohibited name can
+never enter the funnel. The same screen is re-checked at the gate (layer 5) as
+defense in depth. Plain deterministic code, config-driven, no LLM in the loop.
 
 ### 1. Data layer
 Pulls market data and normalizes it into a common schema (OHLCV bars, trades,
@@ -81,9 +92,11 @@ This is where conviction becomes size: portfolio construction, position sizing
 holdings to produce the delta to trade. Quant baselines (trend, mean-reversion,
 momentum) also live here and can run with or without the agent overlay.
 
-### 5. Risk gate (hard limits) - the most important layer
+### 5. Risk + compliance gate (hard limits) - the most important layer
 A deterministic, non-LLM checkpoint that every target order must pass:
 
+- **Compliance re-check** - instrument is still in the eligible universe; order
+  is long (not short), cash (not margin), and not an option/derivative (`docs/07`).
 - Max position size and max gross / net exposure.
 - Per-order notional cap.
 - Daily-loss circuit breaker and max-drawdown halt.
@@ -92,7 +105,7 @@ A deterministic, non-LLM checkpoint that every target order must pass:
 
 If any check fails, the order is rejected or clamped and the event is logged and
 alerted. This layer is plain, auditable code - no model in the loop. See
-`docs/04-risk-and-safety.md`.
+`docs/04-risk-and-safety.md` and `docs/07-compliance-mandate.md`.
 
 ### 6. Execution layer
 Routes approved orders to the venue and reconciles fills back into position
@@ -103,10 +116,14 @@ and partial-fill logic. Adapters:
 - **Stocks:** `ib_async` against IB Gateway / TWS **paper** account, or a
   NautilusTrader execution adapter if using that engine end-to-end.
 
-### 7. Observability
+### 7. Observability + dashboard
 Structured logging, live P&L and exposure tracking, an audit trail of every
 decision -> order -> fill, and alerting (Telegram / Discord / email) on fills,
-limit breaches, and errors. You cannot operate what you cannot see.
+limit breaches, and errors. You cannot operate what you cannot see. The
+comprehensive **Plotly Dash dashboard** (`docs/08`) is the human window onto all
+of this - positions, agent decisions, compliance/screening status, risk limits,
+and guarded controls (kill switch). It is a read-mostly client: every control
+action flows back through the risk + compliance gate, never around it.
 
 ### 8. Orchestration and modes
 One codebase, three modes selected by config:

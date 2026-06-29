@@ -1,7 +1,7 @@
 # 02 - Tooling: the recommended stack
 
 This is the "best skills and plugins" answer. Recommendations are from research
-done June 2026 (sources in `docs/07-references.md`). Language is **Python 3.11+**
+done June 2026 (sources in `docs/09-references.md`). Language is **Python 3.11+**
 - it is the dominant ecosystem for both crypto and IBKR trading, and every
 library below is first-class in Python.
 
@@ -17,6 +17,8 @@ library below is first-class in Python.
 | Technical indicators | **pandas-ta** (or TA-Lib for speed) | Hundreds of indicators on DataFrames |
 | ML signals (optional) | **LightGBM** + scikit-learn | Fast gradient boosting; strong tabular baseline |
 | Multi-agent LLM layer | **TradingAgents** framework (or custom **LangGraph**) | Reference architecture for analyst/researcher/trader/risk roles |
+| Dashboard / UI | **Plotly Dash** (+ dash-bootstrap-components, dash-ag-grid) | Comprehensive Python-native control + monitoring app (see `docs/08`) |
+| Fundamentals / screening data | **FMP / EODHD / Finnhub** fundamentals | Debt, tangible assets, sector - needed for the Shariah screen (`docs/07`) |
 | Config / secrets | **pydantic-settings** + `.env` | Typed config, secrets out of code |
 
 The strategic spine: **research in VectorBT, validate-and-run in NautilusTrader.**
