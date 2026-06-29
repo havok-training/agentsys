@@ -1,0 +1,76 @@
+# Proposed dependency stack for the trading-agents system.
+# This is a DESIGN ARTIFACT: it declares the recommended stack (docs/02-tooling.md).
+# It installs nothing on its own and contains no trading logic. Version pins are
+# starting points - resolve and lock them when Phase 0 (docs/06) begins.
+
+[project]
+name = "trading-agents"
+version = "0.0.0"
+description = "Multi-agent trading system for crypto and equities (design phase)"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+readme = "README.md"
+
+# Core runtime dependencies (the recommended stack)
+dependencies = [
+  # --- connectivity ---
+  "ccxt>=4.3",            # crypto exchanges, unified API (docs/02)
+  "ib_async>=1.0",        # IBKR / equities, maintained ib_insync successor
+
+  # --- data / compute ---
+  "pandas>=2.2",
+  "numpy>=1.26",
+  "pandas-ta>=0.3",       # technical indicators (TA-Lib optional, faster)
+  "pyarrow>=16.0",        # Parquet storage
+  "duckdb>=1.0",          # local analytical store
+
+  # --- config / validation ---
+  "pydantic>=2.7",
+  "pydantic-settings>=2.3",
+  "pyyaml>=6.0",
+
+  # --- observability ---
+  "structlog>=24.1",
+]
+
+[project.optional-dependencies]
+# Research / backtesting (docs/02). vectorbt for fast sweeps.
+research = [
+  "vectorbt>=0.26",
+  "lightgbm>=4.3",        # ML signals baseline
+  "scikit-learn>=1.5",
+  "matplotlib>=3.9",
+  "jupyterlab>=4.2",
+]
+
+# Production-parity engine - unifies backtest + live for crypto and equities.
+# Heavier install (Rust core); add when moving past pure research.
+engine = [
+  "nautilus_trader>=1.200",
+]
+
+# LLM multi-agent layer (docs/03). Pick one orchestration path.
+agents = [
+  "langgraph>=0.2",       # custom multi-agent orchestration
+  "langchain>=0.2",
+  # Or vendor/port the TradingAgents framework directly:
+  # https://github.com/tauricresearch/tradingagents
+]
+
+# Crypto-only all-in-one alternative (instead of the custom stack above).
+# freqtrade is installed separately via its own tooling, listed here for reference.
+
+dev = [
+  "pytest>=8.2",
+  "pytest-cov>=5.0",
+  "ruff>=0.5",
+  "mypy>=1.10",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]

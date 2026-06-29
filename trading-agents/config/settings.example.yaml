@@ -1,0 +1,88 @@
+# Example configuration - SAFE DEFAULTS. Copy to settings.yaml and edit.
+# This is a DESIGN ARTIFACT illustrating the intended config surface.
+# No secrets belong in this file - API keys come from environment / a secret
+# manager (see docs/04-risk-and-safety.md).
+
+# ----------------------------------------------------------------------------
+# Mode: backtest | paper | live
+# 'live' must NEVER be the default and should require an explicit, separate flag
+# at run time in addition to this setting (see docs/06-implementation-plan.md).
+# ----------------------------------------------------------------------------
+mode: paper
+
+execution:
+  read_only: true          # blocks ALL order mutations until deliberately disabled
+  venues:
+    crypto:
+      exchange: binance     # any CCXT-supported venue
+      use_testnet: true     # start on the exchange testnet
+      market_type: spot     # spot | future
+    equities:
+      broker: ibkr
+      ib_host: 127.0.0.1
+      ib_port: 7497         # 7497 = TWS paper, 4002 = Gateway paper (live ports differ)
+      account_mode: paper   # paper | live
+
+# ----------------------------------------------------------------------------
+# Risk gate - the hard limits (docs/04). All are config, not code.
+# These are conservative starting values, not recommendations to maximize.
+# ----------------------------------------------------------------------------
+risk:
+  max_position_pct_equity: 0.05     # <= 5% of equity per instrument
+  max_gross_exposure: 1.5           # 150% gross
+  max_net_exposure: 1.0             # +/-100% net
+  max_order_notional_usd: 1000      # per-order cap
+  daily_loss_limit_pct: 0.02        # halt trading at -2% day P&L
+  max_drawdown_halt_pct: 0.10       # halt system at -10% peak-to-trough
+  price_collar_pct: 0.05            # reject orders > 5% from last price
+  max_quote_age_seconds: 10         # reject on stale data
+  max_orders_per_minute: 10
+
+sizing:
+  method: vol_target                # fixed_fractional | vol_target | fractional_kelly
+  target_annual_vol: 0.15
+  kelly_fraction: 0.25              # only if method = fractional_kelly; always capped by risk.*
+
+# ----------------------------------------------------------------------------
+# Agent layer (docs/03). Models are illustrative; log the actual model used.
+# ----------------------------------------------------------------------------
+agents:
+  enabled: true
+  watchlist:
+    crypto: ["BTC/USDT", "ETH/USDT"]
+    equities: ["AAPL", "MSFT", "SPY"]
+  models:
+    trader: heavy          # judgment-heavy roles get the strongest model
+    risk_manager: heavy
+    analysts: mid          # parallelizable / cacheable
+    formatting: cheap
+  max_llm_cost_usd_per_cycle: 5.0   # cost circuit breaker
+  temperature: 0.2
+  cache_analyst_reports: true
+
+# ----------------------------------------------------------------------------
+# Data + storage (docs/05)
+# ----------------------------------------------------------------------------
+data:
+  equities_provider: alpaca         # alpaca | polygon | ibkr | finnhub | ...
+  crypto_provider: ccxt             # data from the execution venue by default
+  store_format: parquet
+  cache_dir: ./.data
+
+# ----------------------------------------------------------------------------
+# Observability (docs/01, layer 7)
+# ----------------------------------------------------------------------------
+observability:
+  log_level: INFO
+  alerts:
+    enabled: true
+    channel: telegram               # telegram | discord | email | none
+    on: ["fill", "limit_breach", "error", "kill_switch"]
+  audit_trail: true                 # append-only decision -> order -> fill log
+
+failsafes:
+  kill_switch_enabled: true
+  dead_mans_switch_enabled: true
+  heartbeat_timeout_seconds: 30
+  cancel_on_disconnect: true
+  reconcile_each_cycle: true
